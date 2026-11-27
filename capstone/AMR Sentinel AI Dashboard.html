@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AMR Sentinel AI Dashboard</title>
+<style>
+:root{--bg:#f3f6fa;--cd:#fff;--tx:#14213d;--mu:#64748b;--bd:#e2e8f0;--ac:#0f9488;--r:#dc2626;--o:#d97706;--g:#16a34a;--b:#2563eb;--p:#7c5cd6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1621;--cd:#16212f;--tx:#e6edf5;--mu:#94a3b8;--bd:#263548;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1621;--cd:#16212f;--tx:#e6edf5;--mu:#94a3b8;--bd:#263548;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{display:flex;min-height:100vh}nav{width:210px;background:var(--cd);border-right:1px solid var(--bd);padding:16px 12px;flex-shrink:0}
+.logo{font-weight:700;margin-bottom:2px}.sub{color:var(--mu);font-size:11px;margin-bottom:18px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--tx);padding:9px 11px;border-radius:8px;cursor:pointer;font:inherit;margin-bottom:3px}
+nav button.on{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac);font-weight:600}
+main{flex:1;min-width:0;padding:20px 24px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{margin:0;font-size:24px}.cap{color:var(--mu);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.tag{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:600}.btn.s{background:none;color:var(--tx);border:1px solid var(--bd)}
+.g{display:grid;gap:14px;margin-bottom:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:16px;min-width:0}.c h3{margin:0 0 2px;font-size:15px}.c p{margin:0 0 12px;color:var(--mu);font-size:12px}
+.k small{color:var(--mu);font-size:11px;letter-spacing:.06em;text-transform:uppercase}.k b{display:block;font-size:26px;margin-top:2px}
+.br{display:grid;grid-template-columns:130px 1fr 52px;gap:8px;align-items:center;margin:6px 0;font-size:12px}.br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br i{height:12px;background:var(--bd);border-radius:6px;overflow:hidden}.br b{display:block;height:100%;border-radius:6px}.br em{font-style:normal;text-align:right;color:var(--mu)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--bd)}th{color:var(--mu);font-weight:600;font-size:11px;text-transform:uppercase}
+.hm td{text-align:center;min-width:44px;padding:6px 4px}.hm th{writing-mode:vertical-rl;transform:rotate(180deg);height:120px;text-align:left}
+label{display:block;font-size:11px;color:var(--mu);text-transform:uppercase;margin:10px 0 3px}select,input{width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big{font-size:30px;font-weight:800;text-align:center;margin:6px 0 0}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;color:#fff}
+.al{border-left:4px solid var(--o);background:var(--bg);border-radius:8px;padding:12px 14px;margin-bottom:10px}.al.CRITICAL{border-color:var(--r)}.al.HIGH{border-color:#ea580c}
+.al .a{display:flex;gap:8px;margin-top:8px}.best{color:var(--g);font-weight:700}
+@media(max-width:760px){.app{flex-direction:column}nav{width:100%;display:flex;gap:4px;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--bd)}nav .logo,nav .sub{display:none}nav button{width:auto;white-space:nowrap;margin:0}main{padding:14px}.br{grid-template-columns:100px 1fr 46px}}
+</style></head><body><div class="app">
+<nav><div class="logo">AMR SENTINEL AI</div><div class="sub">Antimicrobial Intelligence</div>
+<button data-v="dash" class="on">Dashboard</button><button data-v="pred">AMR Prediction</button><button data-v="med">Medicine Usage</button><button data-v="alert">Alerts <span id="nb" class="pill" style="background:var(--r)"></span></button></nav>
+<main><header><div><div class="cap" id="cap"></div><h1 id="ttl"></h1></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag" id="src"></span><input type="file" id="f" accept=".csv" hidden><button class="btn s" onclick="f.click()">Load CSV</button></div></header>
+<div id="v"></div></main></div>
+<script>
+const $=s=>document.querySelector(s),pc=p=>(p*100).toFixed(1)+'%';
+const rng=s=>()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
+let ORG=['Escherichia coli','Klebsiella pneumoniae','Proteus mirabilis','Citrobacter spp.','Enterobacteria spp.','Pseudomonas aeruginosa','Acinetobacter baumannii','Serratia marcescens'];
+let AB=['Amoxicillin-Clavulanate','Cefotaxime/Ceftriaxone','Cefoxitin','Imipenem','Cefazolin','Gentamicin','Amikacin','Ciprofloxacin','Cotrimoxazole'];
+let D=[],P=[],M=null,seed=7,custom=false;
+const S={v:'dash',thr:30,done:new Set(),tf:'All'};
+const rc=v=>v>=.6?'var(--r)':v>=.4?'var(--o)':v>=.2?'#ca9a06':'var(--g)';
+function gen(){const R=rng(11),of=[.7,.6,.45,.4,.4,.4,.35,.35],af=[.9,.85,.8,.15,.8,.3,.25,.55,.5];D=[];
+ for(let i=0;i<4000;i++){const o=Math.floor(R()**1.6*8),a=Math.floor(R()*9),age=18+Math.floor(R()*72),d=+(R()<.25),h=+(R()<.3),p=+(R()<.3),f=1+Math.floor(R()*4),m=Math.floor(R()*58);
+ const pr=Math.min(.95,of[o]*af[a]+.06*p+.03*d+.02*(f-1)+(age>65?.03:0));
+ D.push({o:ORG[o],a:AB[a],age,g:R()<.5?'Male':'Female',d,h,p,f,y:+(R()<pr),ym:(2020+Math.floor((m+4)/12))+'-'+String((m+4)%12+1).padStart(2,'0'),hy:h})}
+ const Q=rng(5);P=[];for(let i=0;i<824;i++){const r=Q();P.push({d:AB[Math.min(8,Math.floor(Q()**1.4*9))],rt:r<.55?'IV':r<.98?'Oral':'IM',du:Math.min(28,1+Math.round(-2.9*Math.log(1-Q())))})}}
+const bin=a=>Math.min(4,Math.floor(a/20)),X=r=>[ORG.indexOf(r.o),AB.indexOf(r.a),bin(r.age),+(r.g==='Male'),r.d,r.h,r.p,r.f-1];
+const W=[3,3,1,.5,.5,.5,1,.5];
+function train(){const R=rng(seed),idx=D.map((_,i)=>i).sort(()=>R()-.5),n=Math.floor(idx.length*.8),tr=idx.slice(0,n).map(i=>D[i]),te=idx.slice(n).map(i=>D[i]);
+ const sz=[ORG.length,AB.length,5,2,2,2,2,4],cnt=[0,1].map(()=>sz.map(s=>Array(s).fill(1))),cl=[0,0];
+ const TX=tr.map(X);tr.forEach((r,i)=>{cl[r.y]++;TX[i].forEach((v,f)=>cnt[r.y][f][v]++)});
+ const nb=x=>{let l=Math.log((cl[1]+1)/(cl[0]+1)),c=[];x.forEach((v,f)=>{const a=Math.log(cnt[1][f][v]/(cl[1]+sz[f]))-Math.log(cnt[0][f][v]/(cl[0]+sz[f]));c.push(a);l+=a});return{p:1/(1+Math.exp(-l)),c}};
+ const knn=x=>{const d=TX.map((t,i)=>{let s=0;for(let f=0;f<8;f++)if(t[f]!==x[f])s+=W[f];return[s,tr[i].y]}).sort((a,b)=>a[0]-b[0]).slice(0,25);return d.reduce((s,e)=>s+e[1],0)/25};
+ const ev=fn=>{let tp=0,fp=0,fn_=0,ok=0;te.forEach(r=>{const p=fn(X(r))>=.5?1:0;if(p===r.y)ok++;if(p&&r.y)tp++;else if(p)fp++;else if(r.y)fn_++});const pr=tp/(tp+fp||1),rc_=tp/(tp+fn_||1);return{acc:ok/te.length,pr,rc:rc_,f1:2*pr*rc_/(pr+rc_||1)}};
+ const m={'Naive Bayes':{fn:x=>nb(x).p,...ev(x=>nb(x).p)},'KNN':{fn:knn,...ev(knn)}};
+ const best=Object.keys(m).sort((a,b)=>m[b].f1-m[a].f1)[0];M={m,best,nb,ntr:tr.length,nte:te.length}}
+const rate=fn=>{const a=D.filter(fn);return a.length?a.reduce((s,r)=>s+r.y,0)/a.length:0};
+const bar=(l,v,c)=>`<div class="br"><span title="${l}">${l}</span><i><b style="width:${v*100}%;background:${c||rc(v)}"></b></i><em>${pc(v)}</em></div>`;
+function alerts(){const last=D.map(r=>r.ym).sort().pop(),cut=(+last.slice(0,4)-1)+last.slice(4);
+ return ORG.map(o=>{const all=rate(r=>r.o===o),rec=rate(r=>r.o===o&&r.ym>cut),old=rate(r=>r.o===o&&r.ym<=cut);return{o,all,d:(rec-old)*100,n:D.filter(r=>r.o===o).length,sev:all>=.6?'CRITICAL':all>=.45?'HIGH':'MEDIUM'}}).filter(a=>a.all*100>=S.thr&&!S.done.has(a.o)).sort((a,b)=>b.all-a.all)}
+const T={dash:['AMR command center','Dashboard'],pred:['Module 2','AMR Prediction'],med:['Module 3','Medicine Usage'],alert:['Module 4','Alerts']};
+function dash(){const ov=rate(()=>1),orgs=ORG.map(o=>[o,rate(r=>r.o===o)]).sort((a,b)=>b[1]-a[1]),abs=AB.map(a=>[a,rate(r=>r.a===a)]).sort((a,b)=>b[1]-a[1]);
+ const yms=[...new Set(D.map(r=>r.ym.slice(0,4)+'-Q'+Math.ceil(+r.ym.slice(5)/3)))].sort(),tr=yms.map(q=>rate(r=>(S.tf==='All'||r.o===S.tf)&&r.ym.slice(0,4)+'-Q'+Math.ceil(+r.ym.slice(5)/3)===q));
+ const mx=Math.max(.1,...tr)*1.2,pts=tr.map((v,i)=>`${30+i*(560/(tr.length-1||1))},${180-v/mx*160}`).join(' ');
+ return`<div class="g g4"><div class="c k"><small>Records</small><b>${D.length.toLocaleString()}</b></div><div class="c k"><small>Overall resistance</small><b style="color:${rc(ov)}">${pc(ov)}</b></div><div class="c k"><small>Best model</small><b style="font-size:20px;padding:6px 0">${M.best}</b></div><div class="c k"><small>Active alerts</small><b style="color:var(--r)">${alerts().length}</b></div></div>
+<div class="g g2"><div class="c"><h3>Organism resistance ranking</h3><p>Observed resistance rate by organism</p>${orgs.map(e=>bar(e[0],e[1])).join('')}</div>
+<div class="c"><h3>Antibiotic resistance ranking</h3><p>Observed resistance rate by antibiotic</p>${abs.map(e=>bar(e[0],e[1])).join('')}</div></div>
+<div class="c" style="margin-bottom:14px"><h3>Resistance trend</h3><p>Quarterly resistance rate <select id="tf" style="width:auto;margin-left:8px"><option>All</option>${ORG.map(o=>`<option ${o===S.tf?'selected':''}>${o}</option>`).join('')}</select></p>
+<div class="sc"><svg viewBox="0 0 620 210" style="width:100%;min-width:480px"><polyline points="${pts}" fill="none" stroke="var(--ac)" stroke-width="2.5"/>${tr.map((v,i)=>`<circle cx="${30+i*(560/(tr.length-1||1))}" cy="${180-v/mx*160}" r="3.5" fill="var(--ac)"><title>${yms[i]}: ${pc(v)}</title></circle>`).join('')}<text x="2" y="24" font-size="10" fill="var(--mu)">${pc(mx)}</text><text x="2" y="182" font-size="10" fill="var(--mu)">0%</text><text x="30" y="204" font-size="10" fill="var(--mu)">${yms[0]}</text><text x="590" y="204" font-size="10" text-anchor="end" fill="var(--mu)">${yms[yms.length-1]}</text></svg></div></div>
+<div class="c"><h3>Organism × antibiotic resistance matrix</h3><p>Resistance rate (%) for each combination</p><div class="sc"><table class="hm"><tr><th style="writing-mode:horizontal-tb;transform:none;height:auto"></th>${AB.map(a=>`<th>${a}</th>`).join('')}</tr>${ORG.map(o=>`<tr><td style="text-align:left;font-weight:600;white-space:nowrap">${o}</td>${AB.map(a=>{const n=D.filter(r=>r.o===o&&r.a===a).length,v=rate(r=>r.o===o&&r.a===a);return`<td style="background:hsla(${(1-v)*125},70%,50%,.4)" title="${n} tests">${n?Math.round(v*100):'–'}</td>`}).join('')}</tr>`).join('')}</table></div></div>`}
+const opt=(a,s)=>a.map(x=>`<option ${x===s?'selected':''}>${x}</option>`).join(''),YN=['No','Yes'];
+function pred(){return`<div class="g g2"><div class="c"><h3>Prediction input</h3><p>Only organisms and antibiotics present in the training data are offered.</p>
+<div class="row2"><div><label>Age</label><input id="age" type="number" min="0" max="110" value="45"></div><div><label>Gender</label><select id="gen"><option>Male</option><option>Female</option></select></div></div>
+<label>Organism</label><select id="org">${opt(ORG)}</select><label>Antibiotic</label><select id="ab">${opt(AB,'Ciprofloxacin')}</select>
+<div class="row2"><div><label>Diabetes</label><select id="di">${opt(YN)}</select></div><div><label>Hypertension</label><select id="hy">${opt(YN)}</select></div><div><label>Prior hospitalization</label><select id="ho">${opt(YN)}</select></div><div><label>Infection frequency</label><input id="fr" type="number" min="1" max="4" value="1"></div></div>
+<button class="btn" style="width:100%;margin-top:14px" onclick="run()">Run prediction →</button></div><div class="c" id="res"><h3>Prediction result</h3><p>Fill in the form and run the model.</p></div></div>
+<div class="c"><h3>Model performance</h3><p>${M.ntr} train / ${M.nte} test samples · decisions use the model with the best F1</p><div class="sc"><table><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr>${Object.entries(M.m).map(([k,v])=>`<tr><td><b>${k}</b> ${k===M.best?'<span class="best">★ best</span>':''}</td><td>${pc(v.acc)}</td><td>${pc(v.pr)}</td><td>${pc(v.rc)}</td><td>${pc(v.f1)}</td></tr>`).join('')}</table></div><button class="btn s" style="margin-top:12px" onclick="seed++;train();draw()">Retrain models</button></div>`}
+function run(){const r={o:$('#org').value,a:$('#ab').value,age:+$('#age').value||0,g:$('#gen').value,d:+($('#di').value==='Yes'),h:+($('#hy').value==='Yes'),p:+($('#ho').value==='Yes'),f:Math.min(4,Math.max(1,+$('#fr').value||1))},x=X(r),nb=M.nb(x),pn=nb.p,pk=M.m.KNN.fn(x),pb=M.best==='KNN'?pk:pn,res=pb>=.5,lv=pb<.3?['LOW','var(--g)']:pb<.6?['MEDIUM','var(--o)']:['HIGH','var(--r)'];
+ const nm=['Organism','Antibiotic','Age','Gender','Diabetes','Hypertension','Hospital before','Infection freq.'],mx=Math.max(.01,...nb.c.map(Math.abs));
+ const alt=AB.filter(a=>a!==r.a).map(a=>[a,M.m[M.best].fn(X({...r,a}))]).sort((a,b)=>a[1]-b[1]).slice(0,3);
+ $('#res').innerHTML=`<h3>Prediction result</h3><div class="big" style="color:${res?'var(--r)':'var(--g)'}">${res?'RESISTANT':'NON-RESISTANT'}</div><p style="text-align:center">Probability of resistance: ${pc(pb)} · model: ${M.best}</p>
+ <div class="row2"><div class="c" style="box-shadow:none"><small class="cap">Risk level</small><br><span class="pill" style="background:${lv[1]}">${lv[0]}</span></div><div class="c" style="box-shadow:none"><small class="cap">Other model</small><br><b>${M.best==='KNN'?'Naive Bayes '+pc(pn):'KNN '+pc(pk)}</b></div></div>
+ <h3 style="margin-top:14px">Why this prediction?</h3><p>Naive Bayes log-odds contribution per feature (SHAP-style). Red pushes toward resistant, green toward non-resistant.</p>${nb.c.map((c,i)=>bar(nm[i]+' '+(c>=0?'↑':'↓')+Math.abs(c).toFixed(2),Math.abs(c)/mx,c>=0?'var(--r)':'var(--g)').replace(/<em>.*?<\/em>/,'')).join('')}
+ <h3 style="margin-top:14px">Lower-risk alternatives</h3><p>Same patient and organism, ranked by predicted resistance</p>${alt.map(e=>bar(e[0],e[1])).join('')}<p style="margin-top:10px">Decision-support signal only, not a substitute for laboratory susceptibility testing or clinical judgment.</p>`}
+function med(){const cnt={};P.forEach(p=>cnt[p.d]=(cnt[p.d]||0)+1);const dr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),du=P.map(p=>p.du).sort((a,b)=>a-b),rt={};P.forEach(p=>rt[p.rt]=(rt[p.rt]||0)+1);
+ const col=['var(--ac)','var(--p)','var(--o)'];let off=0;const seg=Object.entries(rt).map(([k,v],i)=>{const l=v/P.length*251.3,s=`<circle r="40" cx="60" cy="60" fill="none" stroke="${col[i]}" stroke-width="18" stroke-dasharray="${l} 251.3" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l;return s}).join('');
+ return`<div class="g g4"><div class="c k"><small>Most used drug</small><b style="font-size:17px;padding:6px 0">${dr[0][0]}</b><small>${dr[0][1]} prescriptions</small></div><div class="c k"><small>Total prescriptions</small><b>${P.length}</b></div><div class="c k"><small>Median duration</small><b>${du[du.length>>1]}d</b></div><div class="c k"><small>Max duration</small><b>${du[du.length-1]}d</b></div></div>
+<div class="g g2"><div class="c"><h3>Usage by antibiotic</h3><p>Prescription count</p>${dr.map(e=>bar(e[0],e[1]/dr[0][1],'var(--p)').replace(/<em>.*?<\/em>/,'<em>'+e[1]+'</em>')).join('')}</div>
+<div class="c"><h3>Route distribution</h3><p>Administration route composition</p><svg viewBox="0 0 120 120" style="width:170px;display:block;margin:auto">${seg}</svg><div style="text-align:center;margin-top:8px">${Object.entries(rt).map(([k,v],i)=>`<span style="color:${col[i]}">■</span> ${k} ${pc(v/P.length)} &nbsp;`).join('')}</div></div></div>
+<div class="c"><h3>Stewardship insight</h3><p>Usage versus resistance for each antibiotic</p><div class="sc"><table><tr><th>Antibiotic</th><th>Prescriptions</th><th>Resistance</th><th>Suggestion</th></tr>${AB.map(a=>[a,cnt[a]||0,rate(r=>r.a===a)]).sort((x,y)=>y[2]-x[2]).map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td style="color:${rc(e[2])}">${pc(e[2])}</td><td>${e[2]>=.5&&e[1]>P.length/9?'Review high use against high resistance':e[2]<.3?'Lower resistance option':'Monitor'}</td></tr>`).join('')}</table></div></div>`}
+function alertv(){const a=alerts();return`<div class="c"><h3>Early-warning alerts</h3><p>Threshold-based signals from the historical AMR data. Alert when organism resistance reaches <b id="tv">${S.thr}%</b>.</p>
+<input type="range" min="10" max="70" value="${S.thr}" style="padding:0" oninput="S.thr=+this.value;draw()"><div style="margin-top:14px">${a.length?a.map(x=>`<div class="al ${x.sev}"><span class="pill" style="background:${x.sev==='CRITICAL'?'var(--r)':x.sev==='HIGH'?'#ea580c':'var(--o)'}">${x.sev}</span> <b>${x.o}</b><div style="margin:6px 0;color:var(--mu)">${pc(x.all)} observed resistance across ${x.n.toLocaleString()} AST observations (threshold ${S.thr}%). Last 12 months vs earlier: ${x.d>=0?'+':''}${x.d.toFixed(1)} pp.</div><div class="a"><button class="btn s" onclick="S.done.add('${x.o}');draw()">Acknowledge &amp; resolve</button></div></div>`).join(''):'<p>No active alerts at this threshold.</p>'}</div>${S.done.size?`<button class="btn s" onclick="S.done.clear();draw()">Restore ${S.done.size} resolved</button>`:''}</div>`}
+function draw(){const v=S.v;$('#cap').textContent=T[v][0];$('#ttl').textContent=T[v][1];$('#src').textContent=custom?'Uploaded CSV data':'Sample data (synthetic)';$('#nb').textContent=alerts().length;
+ $('#v').innerHTML={dash,pred,med,alert:alertv}[v]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));const t=$('#tf');if(t)t.onchange=()=>{S.tf=t.value;draw()}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.v=b.dataset.v;draw()});
+$('#f').onchange=e=>{const rd=new FileReader();rd.onload=()=>{try{const L=rd.result.trim().split(/\r?\n/),H=L[0].split(',').map(s=>s.trim().toLowerCase()),ix=n=>H.findIndex(h=>n.some(k=>h.includes(k))),
+ c={o:ix(['organism']),a:ix(['antibiotic']),y:ix(['resist','result','label']),age:ix(['age']),g:ix(['gender','sex']),d:ix(['diab']),h:ix(['hyper']),p:ix(['hosp','prior']),f:ix(['freq']),t:ix(['date'])};
+ if(c.o<0||c.a<0||c.y<0)throw 'CSV needs organism, antibiotic and resistant columns';const yes=s=>/^(r|resistant|1|yes|true)$/i.test((s||'').trim()),g=(r,k,d)=>c[k]>=0?r[c[k]]:d;
+ const nd=L.slice(1).map(l=>l.split(',')).filter(r=>r[c.o]&&r[c.a]).map(r=>({o:r[c.o].trim(),a:r[c.a].trim(),y:+yes(r[c.y]),age:+g(r,'age',45)||45,g:/^f/i.test(g(r,'g','M'))?'Female':'Male',d:+yes(g(r,'d',0)),h:+yes(g(r,'h',0)),p:+yes(g(r,'p',0)),f:Math.min(4,Math.max(1,+g(r,'f',1)||1)),ym:(g(r,'t','2024-01')||'2024-01').trim().slice(0,7)}));
+ if(nd.length<50)throw 'Need at least 50 valid rows';D=nd;ORG=[...new Set(D.map(r=>r.o))];AB=[...new Set(D.map(r=>r.a))];custom=true;S.tf='All';S.done.clear();train();draw()}catch(x){alert(x)}};rd.readAsText(e.target.files[0])};
+gen();train();draw();
+</script></body></html>
